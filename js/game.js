@@ -52,6 +52,10 @@ class BlockCraftGame {
         this.sounds = {};
         this.backgroundMusic = null;
         
+        // 纹理系统
+        this.textures = {};
+        this.textureLoader = null;
+        
         this.init();
     }
     
@@ -59,6 +63,9 @@ class BlockCraftGame {
         try {
             this.updateLoadingProgress(10, '初始化渲染器...');
             await this.initRenderer();
+            
+            this.updateLoadingProgress(20, '加载纹理...');
+            await this.initTextures();
             
             this.updateLoadingProgress(30, '创建场景...');
             await this.initScene();
@@ -69,8 +76,11 @@ class BlockCraftGame {
             this.updateLoadingProgress(70, '设置控制器...');
             await this.initControls();
             
-            this.updateLoadingProgress(90, '初始化物理系统...');
+            this.updateLoadingProgress(80, '初始化物理系统...');
             await this.initPhysics();
+            
+            this.updateLoadingProgress(90, '初始化音效系统...');
+            await this.initAudio();
             
             this.updateLoadingProgress(100, '游戏加载完成！');
             this.isLoaded = true;
@@ -106,7 +116,53 @@ class BlockCraftGame {
         }
     }
     
-    async initRenderer() {
+    async initTextures() {
+        // 初始化纹理加载器
+        this.textureLoader = new THREE.TextureLoader();
+        
+        // 加载所有纹理
+        const texturePromises = [
+            this.loadTexture('diamond', 'textures/diamond.png'),
+            this.loadTexture('lava', 'textures/lava.png'),
+            this.loadTexture('sand', 'textures/sand.png'),
+            this.loadTexture('water', 'textures/water.png')
+        ];
+        
+        try {
+            await Promise.all(texturePromises);
+            console.log('纹理加载完成');
+        } catch (error) {
+            console.warn('部分纹理加载失败:', error);
+        }
+    }
+    
+    async loadTexture(name, url) {
+        return new Promise((resolve, reject) => {
+            this.textureLoader.load(
+                url,
+                (texture) => {
+                    // 设置纹理属性
+                    texture.wrapS = THREE.RepeatWrapping;
+                    texture.wrapT = THREE.RepeatWrapping;
+                    texture.magFilter = THREE.NearestFilter;
+                    texture.minFilter = THREE.NearestFilter;
+                    texture.generateMipmaps = false;
+                    
+                    this.textures[name] = texture;
+                    resolve(texture);
+                },
+                (progress) => {
+                    // 可以在这里添加加载进度
+                },
+                (error) => {
+                    console.warn(`加载纹理 ${name} 失败:`, error);
+                    reject(error);
+                }
+            );
+        });
+    }
+    
+async initRenderer() {
         const canvas = document.getElementById('gameCanvas');
         
         this.renderer = new THREE.WebGLRenderer({ 
@@ -302,9 +358,7 @@ class BlockCraftGame {
     
     createSingleBlock(x, y, z, type) {
         const geometry = new THREE.BoxGeometry(1, 1, 1);
-        const material = new THREE.MeshLambertMaterial({ 
-            color: this.blockTypes[type].color 
-        });
+        const material = this.getBlockMaterial(type);
         
         const block = new THREE.Mesh(geometry, material);
         block.position.set(x, y, z);
@@ -360,9 +414,7 @@ class BlockCraftGame {
                     
                     if (!blockInstances.has(blockType)) {
                         const geometry = new THREE.BoxGeometry(1, 1, 1);
-                        const material = new THREE.MeshLambertMaterial({ 
-                            color: this.blockTypes[blockType].color 
-                        });
+                        const material = this.getBlockMaterial(blockType);
                         const instancedMesh = new THREE.InstancedMesh(geometry, material, 1000);
                         instancedMesh.castShadow = true;
                         instancedMesh.receiveShadow = true;
@@ -597,9 +649,7 @@ class BlockCraftGame {
             
             // 创建新的方块网格
             const geometry = new THREE.BoxGeometry(1, 1, 1);
-            const material = new THREE.MeshLambertMaterial({ 
-                color: this.blockTypes[blockType].color 
-            });
+            const material = this.getBlockMaterial(blockType);
             const mesh = new THREE.Mesh(geometry, material);
             mesh.position.set(x, y, z);
             mesh.castShadow = true;

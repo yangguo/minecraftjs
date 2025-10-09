@@ -6,6 +6,8 @@ A browser-based 3D Minecraft-style game built with Three.js and WebGL. Experienc
 ![License](https://img.shields.io/badge/license-MIT-green?style=for-the-badge)
 ![WebGL](https://img.shields.io/badge/WebGL-Compatible-orange?style=for-the-badge)
 
+> **⚠️ Important**: This repository is hosted at https://github.com/yangguo/minecraftjs.git
+
 ## 🌟 Features
 
 ### Core Gameplay
@@ -39,7 +41,7 @@ A browser-based 3D Minecraft-style game built with Three.js and WebGL. Experienc
 
 1. **Clone the repository**
    ```bash
-   git clone https://github.com/yourusername/BlockCraft.git
+   git clone https://github.com/yangguo/minecraftjs.git
    cd BlockCraft
    ```
 
@@ -225,6 +227,8 @@ We welcome contributions! Please see our contributing guidelines below.
 3. **Commit your changes** (`git commit -m 'Add amazing feature'`)
 4. **Push to the branch** (`git push origin feature/amazing-feature`)
 5. **Open a Pull Request**
+
+> **Note**: Repository URL: https://github.com/yangguo/minecraftjs.git
 
 ### Code Style Guidelines
 - **ES6 Classes**: Modern JavaScript class syntax

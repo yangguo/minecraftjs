@@ -35,6 +35,14 @@ class SimpleBlockCraftGame {
         this.world = new Map();
         this.blocks = [];
         
+        // 纹理系统
+        this.textures = {};
+        this.textureLoader = null;
+        
+        // 音效系统
+        this.audioContext = null;
+        this.sounds = {};
+        
         this.init();
     }
     
@@ -42,6 +50,9 @@ class SimpleBlockCraftGame {
         try {
             this.updateLoadingProgress(10, '初始化渲染器...');
             await this.initRenderer();
+            
+            this.updateLoadingProgress(20, '加载纹理...');
+            await this.initTextures();
             
             this.updateLoadingProgress(30, '创建场景...');
             await this.initScene();
@@ -51,6 +62,9 @@ class SimpleBlockCraftGame {
             
             this.updateLoadingProgress(70, '设置控制器...');
             await this.initControls();
+            
+            this.updateLoadingProgress(90, '初始化音效系统...');
+            await this.initAudio();
             
             this.updateLoadingProgress(100, '游戏加载完成！');
             this.isLoaded = true;
@@ -86,6 +100,69 @@ class SimpleBlockCraftGame {
         }
     }
     
+    async initTextures() {
+        // 初始化纹理加载器
+        this.textureLoader = new THREE.TextureLoader();
+        
+        // 加载所有纹理
+        const texturePromises = [
+            this.loadTexture('diamond', 'textures/diamond.png'),
+            this.loadTexture('lava', 'textures/lava.png'),
+            this.loadTexture('sand', 'textures/sand.png'),
+            this.loadTexture('water', 'textures/water.png')
+        ];
+        
+        try {
+            await Promise.all(texturePromises);
+            console.log('纹理加载完成');
+        } catch (error) {
+            console.warn('部分纹理加载失败:', error);
+        }
+    }
+    
+    async loadTexture(name, url) {
+        return new Promise((resolve, reject) => {
+            this.textureLoader.load(
+                url,
+                (texture) => {
+                    // 设置纹理属性
+                    texture.wrapS = THREE.RepeatWrapping;
+                    texture.wrapT = THREE.RepeatWrapping;
+                    texture.magFilter = THREE.NearestFilter;
+                    texture.minFilter = THREE.NearestFilter;
+                    texture.generateMipmaps = false;
+                    
+                    this.textures[name] = texture;
+                    resolve(texture);
+                },
+                (progress) => {
+                    // 可以在这里添加加载进度
+                },
+                (error) => {
+                    console.warn(`加载纹理 ${name} 失败:`, error);
+                    reject(error);
+                }
+            );
+        });
+    }
+    
+    getBlockMaterial(blockType) {
+        // 根据方块类型返回对应的材质
+        const blockInfo = this.blockTypes[blockType];
+        
+        // 检查是否有对应的纹理
+        if (this.textures[blockInfo.name]) {
+            return new THREE.MeshLambertMaterial({ 
+                map: this.textures[blockInfo.name]
+            });
+        }
+        
+        // 如果没有纹理，使用颜色
+        return new THREE.MeshLambertMaterial({ 
+            color: blockInfo.color 
+        });
+    }
+
     async initRenderer() {
         const canvas = document.getElementById('gameCanvas');
         
@@ -415,9 +492,7 @@ class SimpleBlockCraftGame {
     
     createBlock(x, y, z, type) {
         const geometry = new THREE.BoxGeometry(1, 1, 1);
-        const material = new THREE.MeshLambertMaterial({ 
-            color: this.blockTypes[type].color 
-        });
+        const material = this.getBlockMaterial(type);
         
         const block = new THREE.Mesh(geometry, material);
         block.position.set(x, y, z);
@@ -432,6 +507,52 @@ class SimpleBlockCraftGame {
         this.world.set(key, { type, mesh: block });
     }
     
+    async initAudio() {
+        try {
+            // 创建音频上下文
+            this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            
+            // 加载音效
+            await this.loadSound('place', 'audio/place.mp3');
+            await this.loadSound('break', 'audio/break.mp3');
+            await this.loadSound('ambient', 'audio/ambient.mp3');
+            
+            console.log('音效系统初始化完成');
+        } catch (error) {
+            console.warn('音效系统初始化失败:', error);
+        }
+    }
+    
+    async loadSound(name, url) {
+        try {
+            const response = await fetch(url);
+            const arrayBuffer = await response.arrayBuffer();
+            const audioBuffer = await this.audioContext.decodeAudioData(arrayBuffer);
+            this.sounds[name] = audioBuffer;
+        } catch (error) {
+            console.warn(`加载音效 ${name} 失败:`, error);
+        }
+    }
+    
+    playSound(name, volume = 1.0) {
+        if (!this.audioContext || !this.sounds[name]) return;
+        
+        try {
+            const source = this.audioContext.createBufferSource();
+            const gainNode = this.audioContext.createGain();
+            
+            source.buffer = this.sounds[name];
+            gainNode.gain.value = volume;
+            
+            source.connect(gainNode);
+            gainNode.connect(this.audioContext.destination);
+            
+            source.start();
+        } catch (error) {
+            console.warn(`播放音效 ${name} 失败:`, error);
+        }
+    }
+
     async initControls() {
         // 鼠标锁定
         document.addEventListener('click', () => {
@@ -512,6 +633,7 @@ class SimpleBlockCraftGame {
             const key = `${blockX},${blockY},${blockZ}`;
             if (!this.world.has(key)) {
                 this.createBlock(blockX, blockY, blockZ, this.selectedBlockType);
+                this.playSound('place', 0.5);
             }
         }
     }
@@ -538,6 +660,8 @@ class SimpleBlockCraftGame {
             // 从世界中移除
             const key = `${Math.floor(position.x)},${Math.floor(position.y)},${Math.floor(position.z)}`;
             this.world.delete(key);
+            
+            this.playSound('break', 0.6);
         }
     }
     
