@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>游戏控制 - BlockCraft</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 40px 0;
+        }
+
+        .header h1 {
+            font-size: 48px;
+            margin-bottom: 10px;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.7);
+        }
+
+        .header p {
+            font-size: 18px;
+            opacity: 0.8;
+        }
+
+        .controls-section {
+            background: rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 30px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .controls-section h2 {
+            font-size: 28px;
+            margin-bottom: 20px;
+            color: #4CAF50;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .control-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .control-item {
+            background: rgba(0,0,0,0.3);
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #4CAF50;
+        }
+
+        .control-key {
+            display: inline-block;
+            background: #4CAF50;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: bold;
+            margin-right: 15px;
+            min-width: 60px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .control-description {
+            display: inline-block;
+            font-size: 16px;
+        }
+
+        .block-types {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .block-item {
+            background: rgba(0,0,0,0.3);
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            border: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .block-item:hover {
+            border-color: #4CAF50;
+            transform: translateY(-2px);
+        }
+
+        .block-preview {
+            width: 60px;
+            height: 60px;
+            margin: 0 auto 10px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: white;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.7);
+        }
+
+        .grass { background: #4CAF50; }
+        .dirt { background: #8B4513; }
+        .stone { background: #808080; }
+        .wood { background: #CD853F; }
+        .leaves { background: #228B22; }
+        .sand { background: #F4A460; }
+        .water { background: #4169E1; }
+        .lava { background: #FF6347; }
+        .diamond { background: #00CED1; }
+
+        .tips-section {
+            background: rgba(76, 175, 80, 0.1);
+            border: 1px solid #4CAF50;
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 30px;
+        }
+
+        .tips-section h2 {
+            color: #4CAF50;
+            margin-bottom: 20px;
+        }
+
+        .tips-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .tips-list li {
+            background: rgba(0,0,0,0.3);
+            margin: 10px 0;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #4CAF50;
+        }
+
+        .tips-list li::before {
+            content: "💡";
+            margin-right: 10px;
+        }
+
+        .back-button {
+            display: inline-block;
+            background: #4CAF50;
+            color: white;
+            padding: 15px 30px;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 18px;
+            font-weight: bold;
+            margin-top: 30px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+
+        .back-button:hover {
+            background: #45a049;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.4);
+        }
+
+        .navigation {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+        }
+
+        .nav-button {
+            display: inline-block;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            padding: 10px 20px;
+            text-decoration: none;
+            border-radius: 6px;
+            margin-left: 10px;
+            border: 1px solid rgba(255,255,255,0.3);
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .nav-button:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateY(-1px);
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 36px;
+            }
+            
+            .control-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .block-types {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .navigation {
+                position: relative;
+                top: auto;
+                right: auto;
+                text-align: center;
+                margin-bottom: 20px;
+            }
+            
+            .nav-button {
+                display: block;
+                margin: 5px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="navigation">
+        <a href="index.html" class="nav-button">返回游戏</a>
+        <a href="about.html" class="nav-button">关于游戏</a>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1>游戏控制说明</h1>
+            <p>掌握BlockCraft的基本操作，开始你的建造之旅</p>
+        </div>
+
+        <div class="controls-section">
+            <h2>🎮 基础控制</h2>
+            <div class="control-grid">
+                <div class="control-item">
+                    <span class="control-key">W</span>
+                    <span class="control-description">向前移动</span>
+                </div>
+                <div class="control-item">
+                    <span class="control-key">S</span>
+                    <span class="control-description">向后移动</span>
+                </div>
+                <div class="control-item">
+                    <span class="control-key">A</span>
+                    <span class="control-description">向左移动</span>
+                </div>
+                <div class="control-item">
+                    <span class="control-key">D</span>
+                    <span class="control-description">向右移动</span>
+                </div>
+                <div class="control-item">
+                    <span class="control-key">鼠标</span>
+                    <span class="control-description">控制视角方向</span>
+                </div>
+                <div class="control-item">
+                    <span class="control-key">空格</span>
+                    <span class="control-description">跳跃</span>
+                </div>
+                <div class="control-item">
+                    <span class="control-key">Shift</span>
+                    <span class="control-description">蹲伏移动</span>
+                </div>
+                <div class="control-item">
+                    <span class="control-key">ESC</span>
+                    <span class="control-description">打开游戏菜单</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="controls-section">
+            <h2>🧱 方块操作</h2>
+            <div class="control-grid">
+                <div class="control-item">
+                    <span class="control-key">左键</span>
+                    <span class="control-description">放置方块</span>
+                </div>
+                <div class="control-item">
+                    <span class="control-key">右键</span>
+                    <span class="control-description">破坏方块</span>
+                </div>
+                <div class="control-item">
+                    <span class="control-key">滚轮</span>
+                    <span class="control-description">切换方块类型</span>
+                </div>
+                <div class="control-item">
+                    <span class="control-key">1-9</span>
+                    <span class="control-description">快速选择方块</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="controls-section">
+            <h2>🎨 方块类型</h2>
+            <p>游戏提供9种不同的方块类型，每种都有独特的用途和外观：</p>
+            <div class="block-types">
+                <div class="block-item">
+                    <div class="block-preview grass">草</div>
+                    <h4>1. 草地</h4>
+                    <p>基础建造材料，绿色美观</p>
+                </div>
+                <div class="block-item">
+                    <div class="block-preview dirt">土</div>
+                    <h4>2. 泥土</h4>
+                    <p>常见的建筑材料</p>
+                </div>
+                <div class="block-item">
+                    <div class="block-preview stone">石</div>
+                    <h4>3. 石头</h4>
+                    <p>坚固耐用的建筑材料</p>
+                </div>
+                <div class="block-item">
+                    <div class="block-preview wood">木</div>
+                    <h4>4. 木头</h4>
+                    <p>温暖的建筑材料</p>
+                </div>
+                <div class="block-item">
+                    <div class="block-preview leaves">叶</div>
+                    <h4>5. 树叶</h4>
+                    <p>装饰性植物方块</p>
+                </div>
+                <div class="block-item">
+                    <div class="block-preview sand">沙</div>
+                    <h4>6. 沙子</h4>
+                    <p>沙漠风格的建筑材料</p>
+                </div>
+                <div class="block-item">
+                    <div class="block-preview water">水</div>
+                    <h4>7. 水</h4>
+                    <p>透明液体方块</p>
+                </div>
+                <div class="block-item">
+                    <div class="block-preview lava">熔</div>
+                    <h4>8. 熔岩</h4>
+                    <p>发光的危险方块</p>
+                </div>
+                <div class="block-item">
+                    <div class="block-preview diamond">钻</div>
+                    <h4>9. 钻石</h4>
+                    <p>珍贵的发光方块</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="controls-section">
+            <h2>🎯 游戏技巧</h2>
+            <div class="control-grid">
+                <div class="control-item">
+                    <span class="control-key">建造</span>
+                    <span class="control-description">从基础结构开始，逐步构建复杂建筑</span>
+                </div>
+                <div class="control-item">
+                    <span class="control-key">探索</span>
+                    <span class="control-description">使用不同的方块创造独特的建筑风格</span>
+                </div>
+                <div class="control-item">
+                    <span class="control-key">规划</span>
+                    <span class="control-description">先设计蓝图，然后开始建造</span>
+                </div>
+                <div class="control-item">
+                    <span class="control-key">创意</span>
+                    <span class="control-description">发挥想象力，创造属于你的世界</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="tips-section">
+            <h2>💡 专业提示</h2>
+            <ul class="tips-list">
+                <li><strong>鼠标锁定：</strong>点击游戏画面可以锁定鼠标，获得更好的控制体验</li>
+                <li><strong>快速建造：</strong>按住鼠标左键可以连续放置方块，提高建造效率</li>
+                <li><strong>精确操作：</strong>使用十字准星对准想要操作的方块</li>
+                <li><strong>视角控制：</strong>熟练运用鼠标控制视角是建造的关键</li>
+                <li><strong>材料管理：</strong>合理使用不同类型的方块创造丰富的视觉效果</li>
+                <li><strong>保存作品：</strong>定期截图保存你的建筑作品</li>
+                <li><strong>性能优化：</strong>如果游戏卡顿，可以尝试降低画质设置</li>
+                <li><strong>创意灵感：</strong>参考现实中的建筑风格，应用到游戏中</li>
+            </ul>
+        </div>
+
+        <div style="text-align: center;">
+            <a href="index.html" class="back-button">开始游戏</a>
+        </div>
+    </div>
+
+    <script>
+        // 添加一些交互效果
+        document.addEventListener('DOMContentLoaded', function() {
+            // 为控制项添加悬停效果
+            const controlItems = document.querySelectorAll('.control-item');
+            controlItems.forEach(item => {
+                item.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateX(10px)';
+                    this.style.backgroundColor = 'rgba(76, 175, 80, 0.2)';
+                });
+                
+                item.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateX(0)';
+                    this.style.backgroundColor = 'rgba(0,0,0,0.3)';
+                });
+            });
+
+            // 为方块项添加点击效果
+            const blockItems = document.querySelectorAll('.block-item');
+            blockItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    this.style.transform = 'scale(0.95)';
+                    setTimeout(() => {
+                        this.style.transform = 'translateY(-2px)';
+                    }, 150);
+                });
+            });
+
+            // 添加滚动动画
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+
+            const observer = new IntersectionObserver(function(entries) {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, observerOptions);
+
+            // 为所有区块添加滚动动画
+            const sections = document.querySelectorAll('.controls-section, .tips-section');
+            sections.forEach(section => {
+                section.style.opacity = '0';
+                section.style.transform = 'translateY(30px)';
+                section.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+                observer.observe(section);
+            });
+        });
+    </script>
+</body>
+</html>

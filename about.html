@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>关于游戏 - BlockCraft</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            color: white;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 50px;
+            padding: 60px 0;
+            background: rgba(255,255,255,0.05);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .header h1 {
+            font-size: 56px;
+            margin-bottom: 20px;
+            text-shadow: 4px 4px 8px rgba(0,0,0,0.7);
+            background: linear-gradient(45deg, #4CAF50, #8BC34A, #CDDC39);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header p {
+            font-size: 20px;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .section {
+            background: rgba(255,255,255,0.08);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 40px;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: all 0.3s ease;
+        }
+
+        .section:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            border-color: rgba(76, 175, 80, 0.3);
+        }
+
+        .section h2 {
+            font-size: 32px;
+            margin-bottom: 25px;
+            color: #4CAF50;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .section h2::before {
+            content: '';
+            width: 40px;
+            height: 40px;
+            background: #4CAF50;
+            border-radius: 8px;
+            display: inline-block;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .feature-card {
+            background: rgba(0,0,0,0.3);
+            padding: 25px;
+            border-radius: 15px;
+            border-left: 5px solid #4CAF50;
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            transform: translateX(10px);
+            border-left-width: 8px;
+        }
+
+        .feature-card h3 {
+            color: #4CAF50;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+
+        .feature-card p {
+            opacity: 0.9;
+            line-height: 1.8;
+        }
+
+        .tech-stack {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .tech-item {
+            background: rgba(0,0,0,0.4);
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+
+        .tech-item:hover {
+            border-color: #4CAF50;
+            transform: scale(1.05);
+        }
+
+        .tech-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+            display: block;
+        }
+
+        .tech-item h3 {
+            color: #4CAF50;
+            margin-bottom: 10px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .stat-card {
+            background: rgba(0,0,0,0.4);
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            background: rgba(76, 175, 80, 0.1);
+        }
+
+        .stat-number {
+            font-size: 36px;
+            font-weight: bold;
+            color: #4CAF50;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            font-size: 16px;
+            opacity: 0.8;
+        }
+
+        .download-section {
+            background: linear-gradient(135deg, rgba(76, 175, 80, 0.1), rgba(139, 195, 74, 0.1));
+            border: 2px solid #4CAF50;
+            text-align: center;
+            padding: 50px;
+        }
+
+        .download-button {
+            display: inline-block;
+            background: linear-gradient(45deg, #4CAF50, #8BC34A);
+            color: white;
+            padding: 20px 40px;
+            text-decoration: none;
+            border-radius: 12px;
+            font-size: 20px;
+            font-weight: bold;
+            margin: 15px;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.3);
+        }
+
+        .download-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 24px rgba(0,0,0,0.4);
+        }
+
+        .team-section {
+            text-align: center;
+        }
+
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .team-member {
+            background: rgba(0,0,0,0.4);
+            padding: 30px;
+            border-radius: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .team-member:hover {
+            transform: translateY(-5px);
+            background: rgba(76, 175, 80, 0.1);
+        }
+
+        .member-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, #4CAF50, #8BC34A);
+            margin: 0 auto 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            color: white;
+        }
+
+        .member-name {
+            font-size: 24px;
+            margin-bottom: 10px;
+            color: #4CAF50;
+        }
+
+        .member-role {
+            font-size: 16px;
+            opacity: 0.8;
+            margin-bottom: 15px;
+        }
+
+        .member-bio {
+            font-size: 14px;
+            line-height: 1.6;
+            opacity: 0.9;
+        }
+
+        .navigation {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 100;
+        }
+
+        .nav-button {
+            display: inline-block;
+            background: rgba(255,255,255,0.1);
+            color: white;
+            padding: 12px 24px;
+            text-decoration: none;
+            border-radius: 8px;
+            margin-left: 10px;
+            border: 1px solid rgba(255,255,255,0.3);
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            font-weight: bold;
+        }
+
+        .nav-button:hover {
+            background: rgba(255,255,255,0.2);
+            transform: translateY(-2px);
+        }
+
+        .footer {
+            text-align: center;
+            padding: 40px 0;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            margin-top: 60px;
+            opacity: 0.7;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 42px;
+            }
+            
+            .features-grid,
+            .tech-stack,
+            .team-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .navigation {
+                position: relative;
+                top: auto;
+                right: auto;
+                text-align: center;
+                margin-bottom: 30px;
+            }
+            
+            .nav-button {
+                display: block;
+                margin: 10px auto;
+                max-width: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="navigation">
+        <a href="index.html" class="nav-button">返回游戏</a>
+        <a href="controls.html" class="nav-button">控制说明</a>
+    </div>
+
+    <div class="container">
+        <div class="header">
+            <h1>BlockCraft</h1>
+            <p>使用Three.js构建的现代网页Minecraft游戏，为你带来沉浸式的3D建造体验</p>
+        </div>
+
+        <div class="section">
+            <h2>🎮 游戏特色</h2>
+            <p>BlockCraft是一个功能完整的Minecraft风格游戏，完全在浏览器中运行。我们使用现代Web技术重现了经典的方块建造玩法，并加入了创新的功能和优化。</p>
+            
+            <div class="features-grid">
+                <div class="feature-card">
+                    <h3>🧱 完整的建造系统</h3>
+                    <p>支持9种不同类型的方块，包括草地、石头、木头、水等。直观的放置和破坏机制，让你轻松创造复杂的建筑结构。</p>
+                </div>
+                
+                <div class="feature-card">
+                    <h3>🎨 精美的视觉效果</h3>
+                    <p>使用Three.js渲染引擎，提供真实的3D光照、阴影和雾效。每个方块都有独特的材质和颜色，创造出丰富的视觉体验。</p>
+                </div>
+                
+                <div class="feature-card">
+                    <h3>🌍 无限世界生成</h3>
+                    <p>采用程序化生成算法，创建无限大的3D世界。每个世界都是独一无二的，充满探索和建造的可能性。</p>
+                </div>
+                
+                <div class="feature-card">
+                    <h3>🎯 流畅的操作体验</h3>
+                    <p>优化的第一人称控制系统，支持鼠标锁定、平滑移动和精确的方块操作。为玩家提供沉浸式的游戏体验。</p>
+                </div>
+                
+                <div class="feature-card">
+                    <h3>⚡ 高性能渲染</h3>
+                    <p>使用InstancedMesh技术批量渲染方块，大幅提升性能。即使在复杂场景中也能保持60FPS的流畅体验。</p>
+                </div>
+                
+                <div class="feature-card">
+                    <h3>📱 响应式设计</h3>
+                    <p>完美适配各种屏幕尺寸，从桌面到移动设备都能获得最佳的游戏体验。支持触摸屏操作。</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>💻 技术栈</h2>
+            <p>BlockCraft采用现代Web技术栈构建，充分利用了浏览器的3D渲染能力：</p>
+            
+            <div class="tech-stack">
+                <div class="tech-item">
+                    <span class="tech-icon">🎮</span>
+                    <h3>Three.js</h3>
+                    <p>强大的3D图形库，提供WebGL渲染、场景管理和光照系统</p>
+                </div>
+                
+                <div class="tech-item">
+                    <span class="tech-icon">⚡</span>
+                    <h3>WebGL</h3>
+                    <p>硬件加速的3D图形API，确保流畅的渲染性能</p>
+                </div>
+                
+                <div class="tech-item">
+                    <span class="tech-icon">🔧</span>
+                    <h3>JavaScript ES6+</h3>
+                    <p>现代JavaScript特性，包括类、模块和异步编程</p>
+                </div>
+                
+                <div class="tech-item">
+                    <span class="tech-icon">🎨</span>
+                    <h3>CSS3</h3>
+                    <p>现代CSS特性，包括Flexbox、Grid和动画效果</p>
+                </div>
+                
+                <div class="tech-item">
+                    <span class="tech-icon">📱</span>
+                    <h3>HTML5</h3>
+                    <p>语义化HTML5标签，支持Canvas和Pointer Lock API</p>
+                </div>
+                
+                <div class="tech-item">
+                    <span class="tech-icon">🚀</span>
+                    <h3>Web APIs</h3>
+                    <p>Pointer Lock、Fullscreen、Intersection Observer等现代API</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>📊 游戏统计</h2>
+            <p>BlockCraft的技术规格和性能指标：</p>
+            
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <span class="stat-number">9</span>
+                    <div class="stat-label">方块类型</div>
+                </div>
+                
+                <div class="stat-card">
+                    <span class="stat-number">∞</span>
+                    <div class="stat-label">世界大小</div>
+                </div>
+                
+                <div class="stat-card">
+                    <span class="stat-number">60</span>
+                    <div class="stat-label">目标FPS</div>
+                </div>
+                
+                <div class="stat-card">
+                    <span class="stat-number">16</span>
+                    <div class="stat-label">渲染距离</div>
+                </div>
+                
+                <div class="stat-card">
+                    <span class="stat-number">3D</span>
+                    <div class="stat-label">物理系统</div>
+                </div>
+                
+                <div class="stat-card">
+                    <span class="stat-number">100%</span>
+                    <div class="stat-label">浏览器兼容</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section team-section">
+            <h2>👥 开发团队</h2>
+            <p>BlockCraft由专业的游戏开发团队精心打造，结合多年的3D游戏开发经验：</p>
+            
+            <div class="team-grid">
+                <div class="team-member">
+                    <div class="member-avatar">🎮</div>
+                    <div class="member-name">开发团队</div>
+                    <div class="member-role">3D游戏开发专家</div>
+                    <div class="member-bio">
+                        拥有丰富的Three.js和WebGL开发经验，专注于创造高性能的3D网页游戏。
+                        致力于将复杂的游戏机制简化为直观的用户体验。
+                    </div>
+                </div>
+                
+                <div class="team-member">
+                    <div class="member-avatar">🎨</div>
+                    <div class="member-name">设计团队</div>
+                    <div class="member-role">UI/UX设计师</div>
+                    <div class="member-bio">
+                        专业的游戏界面设计师，负责创造美观且易用的游戏界面。
+                        注重用户体验，确保每个交互都流畅自然。
+                    </div>
+                </div>
+                
+                <div class="team-member">
+                    <div class="member-avatar">⚡</div>
+                    <div class="member-name">优化团队</div>
+                    <div class="member-role">性能优化专家</div>
+                    <div class="member-bio">
+                        专注于游戏性能优化，确保在各种设备上都能获得流畅的游戏体验。
+                        精通WebGL渲染优化和内存管理。
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section download-section">
+            <h2>🚀 开始游戏</h2>
+            <p>无需下载安装，直接在浏览器中体验BlockCraft的完整功能</p>
+            <a href="index.html" class="download-button">立即开始游戏</a>
+            <a href="controls.html" class="download-button">查看控制说明</a>
+        </div>
+
+        <div class="footer">
+            <p>&copy; 2025 BlockCraft. 使用 Three.js 构建的现代化 Minecraft 游戏体验.</p>
+            <p>本游戏完全在浏览器中运行，无需安装任何插件或软件。</p>
+        </div>
+    </div>
+
+    <script>
+        // 添加滚动动画效果
+        document.addEventListener('DOMContentLoaded', function() {
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+
+            const observer = new IntersectionObserver(function(entries) {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, observerOptions);
+
+            // 为所有区块添加滚动动画
+            const sections = document.querySelectorAll('.section');
+            sections.forEach(section => {
+                section.style.opacity = '0';
+                section.style.transform = 'translateY(50px)';
+                section.style.transition = 'opacity 0.8s ease, transform 0.8s ease';
+                observer.observe(section);
+            });
+
+            // 统计数字动画
+            const statNumbers = document.querySelectorAll('.stat-number');
+            statNumbers.forEach(stat => {
+                const finalValue = stat.textContent;
+                stat.textContent = '0';
+                
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            animateNumber(entry.target, finalValue);
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                });
+                
+                observer.observe(stat);
+            });
+
+            function animateNumber(element, finalValue) {
+                if (finalValue === '∞') {
+                    element.textContent = '∞';
+                    return;
+                }
+                
+                if (finalValue === '3D') {
+                    element.textContent = '3D';
+                    return;
+                }
+                
+                if (finalValue === '100%') {
+                    element.textContent = '100%';
+                    return;
+                }
+                
+                const target = parseInt(finalValue);
+                let current = 0;
+                const increment = target / 50;
+                
+                const timer = setInterval(() => {
+                    current += increment;
+                    if (current >= target) {
+                        current = target;
+                        clearInterval(timer);
+                    }
+                    element.textContent = Math.floor(current);
+                }, 20);
+            }
+
+            // 为团队成员卡片添加悬停效果
+            const teamMembers = document.querySelectorAll('.team-member');
+            teamMembers.forEach(member => {
+                member.addEventListener('mouseenter', function() {
+                    this.style.background = 'rgba(76, 175, 80, 0.15)';
+                });
+                
+                member.addEventListener('mouseleave', function() {
+                    this.style.background = 'rgba(0,0,0,0.4)';
+                });
+            });
+
+            // 为技术栈项目添加点击效果
+            const techItems = document.querySelectorAll('.tech-item');
+            techItems.forEach(item => {
+                item.addEventListener('click', function() {
+                    this.style.transform = 'scale(0.95)';
+                    setTimeout(() => {
+                        this.style.transform = 'scale(1.05)';
+                    }, 150);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

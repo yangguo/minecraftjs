@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BlockCraft - Three.js Minecraft 游戏</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #87CEEB 0%, #98FB98 100%);
+            overflow: hidden;
+            cursor: crosshair;
+        }
+
+        #gameContainer {
+            position: relative;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        #gameCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* HUD 样式 */
+        .hud {
+            position: absolute;
+            color: white;
+            font-size: 14px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+            pointer-events: none;
+            z-index: 10;
+        }
+
+        /* 十字准星 */
+        #crosshair {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 20px;
+            height: 20px;
+            border: 2px solid white;
+            border-radius: 50%;
+            box-shadow: 0 0 10px rgba(0,0,0,0.5);
+            pointer-events: none;
+            z-index: 20;
+        }
+
+        /* 快捷栏 */
+        #hotbar {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 2px;
+            background: rgba(0,0,0,0.3);
+            padding: 4px;
+            border-radius: 8px;
+            border: 2px solid rgba(255,255,255,0.2);
+        }
+
+        .hotbar-slot {
+            width: 50px;
+            height: 50px;
+            background: rgba(0,0,0,0.5);
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 4px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            transition: all 0.2s ease;
+        }
+
+        .hotbar-slot.active {
+            border: 2px solid #ffff00;
+            box-shadow: 0 0 10px rgba(255,255,0,0.5);
+        }
+
+        .hotbar-slot img {
+            width: 40px;
+            height: 40px;
+            image-rendering: pixelated;
+        }
+
+        .hotbar-number {
+            position: absolute;
+            top: 2px;
+            right: 4px;
+            font-size: 10px;
+            color: white;
+            font-weight: bold;
+        }
+
+        /* 状态栏 */
+        #statusBar {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .health-bar, .hunger-bar {
+            display: flex;
+            gap: 2px;
+        }
+
+        .heart, .food {
+            width: 20px;
+            height: 20px;
+            background-size: contain;
+        }
+
+        .heart.full {
+            background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="red"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>');
+        }
+
+        .heart.empty {
+            background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23333"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>');
+        }
+
+        .food.full {
+            background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23ff6b35"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg>');
+        }
+
+        .food.empty {
+            background-image: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23333"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg>');
+        }
+
+        /* 调试信息 */
+        #debugInfo {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.7);
+            padding: 10px;
+            border-radius: 4px;
+            font-size: 12px;
+            min-width: 200px;
+        }
+
+        /* 加载屏幕 */
+        #loadingScreen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 100;
+            color: white;
+        }
+
+        .loading-title {
+            font-size: 48px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .loading-bar {
+            width: 300px;
+            height: 20px;
+            background: rgba(255,255,255,0.2);
+            border-radius: 10px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .loading-progress {
+            height: 100%;
+            background: linear-gradient(90deg, #4CAF50, #8BC34A);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .loading-text {
+            font-size: 18px;
+            margin-top: 10px;
+        }
+
+        /* 菜单界面 */
+        #menuScreen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 50;
+            color: white;
+        }
+
+        .menu-title {
+            font-size: 64px;
+            font-weight: bold;
+            margin-bottom: 40px;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.7);
+        }
+
+        .menu-button {
+            background: rgba(255,255,255,0.1);
+            border: 2px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 15px 30px;
+            margin: 10px;
+            font-size: 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 200px;
+            text-align: center;
+        }
+
+        .menu-button:hover {
+            background: rgba(255,255,255,0.2);
+            border-color: rgba(255,255,255,0.5);
+            transform: translateY(-2px);
+        }
+
+        /* 控制提示 */
+        #controlsHint {
+            position: absolute;
+            bottom: 100px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.7);
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+            text-align: center;
+            opacity: 0.8;
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <canvas id="gameCanvas"></canvas>
+        
+        <!-- 十字准星 -->
+        <div id="crosshair"></div>
+        
+        <!-- 状态栏 -->
+        <div id="statusBar" class="hud">
+            <div class="health-bar">
+                <div class="heart full"></div>
+                <div class="heart full"></div>
+                <div class="heart full"></div>
+                <div class="heart full"></div>
+                <div class="heart full"></div>
+                <div class="heart full"></div>
+                <div class="heart full"></div>
+                <div class="heart full"></div>
+                <div class="heart full"></div>
+                <div class="heart full"></div>
+            </div>
+            <div class="hunger-bar">
+                <div class="food full"></div>
+                <div class="food full"></div>
+                <div class="food full"></div>
+                <div class="food full"></div>
+                <div class="food full"></div>
+                <div class="food full"></div>
+                <div class="food full"></div>
+                <div class="food full"></div>
+                <div class="food full"></div>
+                <div class="food full"></div>
+            </div>
+        </div>
+        
+        <!-- 快捷栏 -->
+        <div id="hotbar">
+            <div class="hotbar-slot active" data-slot="0">
+                <div class="hotbar-number">1</div>
+                <div style="width: 40px; height: 40px; background: #4CAF50; border-radius: 4px;"></div>
+            </div>
+            <div class="hotbar-slot" data-slot="1">
+                <div class="hotbar-number">2</div>
+                <div style="width: 40px; height: 40px; background: #8B4513; border-radius: 4px;"></div>
+            </div>
+            <div class="hotbar-slot" data-slot="2">
+                <div class="hotbar-number">3</div>
+                <div style="width: 40px; height: 40px; background: #808080; border-radius: 4px;"></div>
+            </div>
+            <div class="hotbar-slot" data-slot="3">
+                <div class="hotbar-number">4</div>
+                <div style="width: 40px; height: 40px; background: #CD853F; border-radius: 4px;"></div>
+            </div>
+            <div class="hotbar-slot" data-slot="4">
+                <div class="hotbar-number">5</div>
+                <div style="width: 40px; height: 40px; background: #228B22; border-radius: 4px;"></div>
+            </div>
+            <div class="hotbar-slot" data-slot="5">
+                <div class="hotbar-number">6</div>
+                <div style="width: 40px; height: 40px; background: #F4A460; border-radius: 4px;"></div>
+            </div>
+            <div class="hotbar-slot" data-slot="6">
+                <div class="hotbar-number">7</div>
+                <div style="width: 40px; height: 40px; background: #4169E1; border-radius: 4px;"></div>
+            </div>
+            <div class="hotbar-slot" data-slot="7">
+                <div class="hotbar-number">8</div>
+                <div style="width: 40px; height: 40px; background: #FF6347; border-radius: 4px;"></div>
+            </div>
+            <div class="hotbar-slot" data-slot="8">
+                <div class="hotbar-number">9</div>
+                <div style="width: 40px; height: 40px; background: #00CED1; border-radius: 4px;"></div>
+            </div>
+        </div>
+        
+        <!-- 调试信息 -->
+        <div id="debugInfo" class="hud">
+            <div>FPS: <span id="fps">60</span></div>
+            <div>位置: <span id="position">X:0 Y:0 Z:0</span></div>
+            <div>朝向: <span id="rotation">X:0 Y:0</span></div>
+            <div>区块: <span id="chunks">加载中...</span></div>
+        </div>
+        
+        <!-- 控制提示 -->
+        <div id="controlsHint" class="hud">
+            WASD - 移动 | 鼠标 - 视角 | 左键 - 放置方块 | 右键 - 破坏方块 | 数字键 - 选择材料 | ESC - 菜单
+        </div>
+        
+        <!-- 加载屏幕 -->
+        <div id="loadingScreen">
+            <div class="loading-title">BlockCraft</div>
+            <div class="loading-bar">
+                <div class="loading-progress" id="loadingProgress"></div>
+            </div>
+            <div class="loading-text" id="loadingText">正在生成世界...</div>
+        </div>
+        
+        <!-- 菜单界面 -->
+        <div id="menuScreen">
+            <div class="menu-title">BlockCraft</div>
+            <div class="menu-button" onclick="resumeGame()">继续游戏</div>
+            <div class="menu-button" onclick="showControls()">控制说明</div>
+            <div class="menu-button" onclick="showSettings()">设置</div>
+            <div class="menu-button" onclick="exitGame()">退出游戏</div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="js/game-simple.js"></script>
+    
+    <script>
+        // 错误处理
+        window.addEventListener('error', function(e) {
+            console.error('游戏错误:', e.error);
+            const loadingText = document.getElementById('loadingText');
+            if (loadingText) {
+                loadingText.textContent = '游戏加载失败: ' + e.error.message;
+                loadingText.style.color = '#ff4444';
+            }
+        });
+        
+        // 检查WebGL支持
+        if (!window.WebGLRenderingContext) {
+            alert('您的浏览器不支持WebGL，游戏无法运行。请使用现代浏览器访问。');
+        }
+        
+        // 检查Three.js加载
+        if (typeof THREE === 'undefined') {
+            alert('Three.js库加载失败，请刷新页面重试。');
+        }
+    </script>
+</body>
+</html>
