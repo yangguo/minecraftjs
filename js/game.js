@@ -200,21 +200,13 @@ async initRenderer() {
         const ambientLight = new THREE.AmbientLight(0xffffff, 0.7);
         this.scene.add(ambientLight);
         
-        // 添加主光源
-        const directionalLight = new THREE.DirectionalLight(0xffffff, 0.9);
-        directionalLight.position.set(50, 100, 50);
-        directionalLight.castShadow = true;
-        directionalLight.shadow.mapSize.width = 2048;
-        directionalLight.shadow.mapSize.height = 2048;
-        this.scene.add(directionalLight);
-        
         // 添加补光
         const fillLight = new THREE.DirectionalLight(0x87CEEB, 0.3);
         fillLight.position.set(-50, 50, -50);
         this.scene.add(fillLight);
         
         // 添加方向光（太阳光）
-        const directionalLight = new THREE.DirectionalLight(0xffffff, 0.8);
+        const directionalLight = new THREE.DirectionalLight(0xffffff, 0.9);
         directionalLight.position.set(50, 100, 50);
         directionalLight.castShadow = true;
         
@@ -674,27 +666,34 @@ async initRenderer() {
         // 检查指定位置是否有方块 - 完整的AABB碰撞检测
         const playerSize = 0.4; // 玩家碰撞箱半径
         const playerHeight = 1.8; // 玩家高度
+        const eyeHeight = 1.6; // 视角高度（从脚到眼睛）
+        
+        // 由于方块中心在整数坐标，实际占用范围是 ±0.5
+        // 所以坐标需要用 Math.floor(coord + 0.5) 来映射到方块格
+        const toBlockCoord = (v) => Math.floor(v + 0.5);
+        
+        const topOffset = playerHeight - eyeHeight; // 头顶到眼睛的高度
         
         // 检查玩家边界框的所有角点
         const checkPoints = [
-            // 底部四个角
-            { x: x - playerSize, y: y - playerHeight, z: z - playerSize },
-            { x: x + playerSize, y: y - playerHeight, z: z - playerSize },
-            { x: x - playerSize, y: y - playerHeight, z: z + playerSize },
-            { x: x + playerSize, y: y - playerHeight, z: z + playerSize },
-            // 顶部四个角
-            { x: x - playerSize, y: y, z: z - playerSize },
-            { x: x + playerSize, y: y, z: z - playerSize },
-            { x: x - playerSize, y: y, z: z + playerSize },
-            { x: x + playerSize, y: y, z: z + playerSize },
+            // 底部四个角（脚部）
+            { x: x - playerSize, y: y - eyeHeight, z: z - playerSize },
+            { x: x + playerSize, y: y - eyeHeight, z: z - playerSize },
+            { x: x - playerSize, y: y - eyeHeight, z: z + playerSize },
+            { x: x + playerSize, y: y - eyeHeight, z: z + playerSize },
+            // 顶部四个角（头部）
+            { x: x - playerSize, y: y + topOffset, z: z - playerSize },
+            { x: x + playerSize, y: y + topOffset, z: z - playerSize },
+            { x: x - playerSize, y: y + topOffset, z: z + playerSize },
+            { x: x + playerSize, y: y + topOffset, z: z + playerSize },
             // 中心点（额外检查）
-            { x: x, y: y - playerHeight/2, z: z }
+            { x: x, y: y - eyeHeight / 2, z: z }
         ];
         
         for (let point of checkPoints) {
-            const blockX = Math.floor(point.x);
-            const blockY = Math.floor(point.y);
-            const blockZ = Math.floor(point.z);
+            const blockX = toBlockCoord(point.x);
+            const blockY = toBlockCoord(point.y);
+            const blockZ = toBlockCoord(point.z);
             
             const key = `${blockX},${blockY},${blockZ}`;
             
@@ -770,7 +769,8 @@ async initRenderer() {
         }
         
         // 检查是否在地面上
-        const onGround = this.player.position.y <= 1.6 || 
+        const eyeHeight = 1.6;
+        const onGround = this.player.position.y <= eyeHeight || 
                         this.checkBlockCollision(this.player.position.x, this.player.position.y - 0.2, this.player.position.z);
         
         // 跳跃
@@ -788,7 +788,7 @@ async initRenderer() {
         // 垂直碰撞检测
         if (this.player.velocity.y > 0) {
             // 向上移动时检查头部碰撞
-            if (this.checkBlockCollision(this.player.position.x, nextY + 1.8, this.player.position.z)) {
+            if (this.checkBlockCollision(this.player.position.x, nextY + (1.8 - eyeHeight), this.player.position.z)) {
                 this.player.velocity.y = 0;
             } else {
                 this.player.position.y = nextY;
@@ -796,7 +796,9 @@ async initRenderer() {
         } else {
             // 向下移动时检查脚部碰撞
             if (this.checkBlockCollision(this.player.position.x, nextY, this.player.position.z)) {
-                this.player.position.y = Math.floor(nextY) + 1.8; // 站在方块顶部
+                // 站在方块顶部（方块中心 + 0.5）
+                const blockY = Math.floor((nextY - eyeHeight) + 0.5);
+                this.player.position.y = blockY + 0.5 + eyeHeight;
                 this.player.velocity.y = 0;
                 this.player.onGround = true;
             } else {
@@ -806,8 +808,8 @@ async initRenderer() {
         }
         
         // 地面碰撞（防止掉出世界）
-        if (this.player.position.y <= 1.6) {
-            this.player.position.y = 1.6;
+        if (this.player.position.y <= eyeHeight) {
+            this.player.position.y = eyeHeight;
             this.player.velocity.y = 0;
             this.player.onGround = true;
         }
